@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,500&family=Inter:wght@300;400;500&family=Unbounded:wght@300;400&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02060f;--ice:#cfeaff;--glow:#6fb7ff;--line:rgba(150,200,255,.22);--card:rgba(10,20,40,.45);--acc:#8fd0ff;--muted:rgba(207,234,255,.6);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#0a1a38 0%,#040b1a 45%,var(--bg) 100%);color:var(--ice);font-family:Inter,system-ui,sans-serif;font-weight:300;overflow-x:hidden}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:40px 20px 48px}
+header{text-align:center;margin-bottom:36px}
+h1{margin:0;display:flex;justify-content:center;align-items:baseline;gap:.2em;flex-wrap:wrap;font-family:Unbounded,"Inter",system-ui,sans-serif;font-weight:300;font-size:clamp(2rem,6.2vw,4.6rem);line-height:1.1;letter-spacing:.04em;color:#eaf6ff}
+h1 span{display:inline-block;background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:sheen 7s ease-in-out infinite alternate}
+h1 .d{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:300;font-size:1.35em;letter-spacing:.01em;background-image:linear-gradient(100deg,#fff 0%,#bfeaff 30%,#6fd6ff 50%,#fff 70%,#cfe3ff 100%);filter:drop-shadow(0 0 14px rgba(130,210,255,.65))}
+h1 .t{font-family:Unbounded,sans-serif;font-weight:400;font-size:.8em;letter-spacing:.12em;background-image:linear-gradient(100deg,#7fa8ff 0%,#b794ff 35%,#6ff2ff 65%,#7fa8ff 100%);filter:drop-shadow(0 0 16px rgba(150,130,255,.6))}
+.tl{display:block;width:min(340px,60%);height:1px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#8fd0ff,#c9a8ff,transparent);box-shadow:0 0 12px #8fd0ff}
+@keyframes sheen{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){h1 span{animation:none}}
+header p{margin:14px 0 0;font-family:VT323,monospace;font-size:1.25rem;letter-spacing:.3em;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.15fr) minmax(260px,1fr);gap:22px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 40px rgba(110,170,255,.06),0 0 40px rgba(40,90,200,.12);display:flex;flex-direction:column;gap:18px}
+h2{margin:0;font-size:.95rem;font-weight:400;color:var(--muted);letter-spacing:.04em}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill,.btn{font:inherit;font-size:.82rem;color:var(--ice);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s}
+.pill:hover,.btn:hover{border-color:var(--glow);box-shadow:0 0 14px rgba(111,183,255,.35)}
+.pill.on{background:rgba(111,183,255,.18);border-color:var(--glow);box-shadow:0 0 14px rgba(111,183,255,.3)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.reel{position:relative;height:168px;overflow:hidden;border-radius:14px;border:1px solid var(--line);-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.reel::after{content:"";position:absolute;left:0;right:0;top:56px;height:56px;border-block:1px solid var(--glow);background:rgba(111,183,255,.08);pointer-events:none}
+.strip{will-change:transform}
+.row{height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;font-size:.92rem;opacity:.75}
+.spin{align-self:center;display:flex;align-items:center;gap:10px;font-size:1rem;padding:14px 30px;background:rgba(111,183,255,.12);border-color:var(--glow)}
+.spin svg{width:20px;height:20px;transition:transform .8s}
+.spin.go svg{transform:rotate(720deg)}
+.stage{justify-content:center;align-items:center;text-align:center;min-height:360px}
+.stage .tags{display:flex;gap:8px;justify-content:center;min-height:30px}
+.tag{font-family:VT323,monospace;font-size:1.1rem;letter-spacing:.15em;color:var(--acc);border:1px solid var(--line);padding:2px 12px;border-radius:6px}
+#topic{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.2;text-shadow:0 0 24px rgba(120,190,255,.45)}
+#mini{width:240px;height:280px;max-width:100%;position:static;pointer-events:none;filter:drop-shadow(0 0 22px rgba(111,183,255,.45))}
+.hint{color:var(--muted);font-size:.85rem}
+.ring{position:relative;width:200px;height:200px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .bg{stroke:rgba(150,200,255,.15)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:439.82;transition:stroke-dashoffset .3s linear,stroke .6s;filter:drop-shadow(0 0 6px var(--acc))}
+.time{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.time b{font-family:VT323,monospace;font-weight:400;font-size:3.4rem;line-height:1;letter-spacing:.05em}
+.time span{font-size:.85rem;color:var(--acc);margin-top:4px}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+footer{margin-top:28px;text-align:center;font-family:VT323,monospace;letter-spacing:.2em;color:var(--muted);font-size:1.1rem}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){main{grid-template-columns:1fr}.stage{min-height:240px}}
+@media(max-width:600px){.wrap{padding:28px 14px 40px}.pill,.btn{min-height:42px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){.strip{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div class="wrap">
+<header><h1 aria-label="Deep Tech"><span class="d">Deep</span><span class="t">Tech</span></h1><span class="tl"></span><p>Learn. Prepare. Speak.</p></header>
+<main>
+ <section class="card" aria-label="Spin">
+  <h2>Category</h2><div class="pills" data-g="cat"></div>
+  <h2>Level</h2><div class="pills" data-g="lvl"></div>
+  <div class="reel"><div class="strip" id="strip"></div></div>
+  <button class="btn spin" id="spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>Spin</button>
+ </section>
+ <section class="card stage" aria-live="polite">
+  <div class="tags" id="tags"></div>
+  <canvas id="mini" width="240" height="280" aria-hidden="true"></canvas>
+  <p id="topic" class="hint" style="font-family:inherit;font-style:normal;font-size:1rem;text-shadow:none">Choose a category and level, then press Spin to find your topic.</p>
+  <p class="hint" id="count"></p>
+ </section>
+ <section class="card" aria-label="Timer">
+  <h2>Timer</h2>
+  <div class="ring"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="70"/><circle class="fg" id="fg" cx="80" cy="80" r="70"/></svg>
+   <div class="time"><b id="clock">10:00</b><span id="phase">Prep</span></div></div>
+  <div class="ctrl"><button class="btn" id="start">Start</button><button class="btn" id="skip">Skip to speaking</button><button class="btn" id="reset">Reset</button></div>
+  <p class="hint" style="text-align:center;margin:0">10 minutes to prepare, 2 minutes to speak.</p>
+ </section>
+</main>
+<footer id="foot"></footer>
+</div>
+<script>
+/* Topics: add more by appending to any list below (separate with |). Target is 100 per list. */
+const D={software:{
+beginner:"What is an API?|How does a website load?|What is a variable?|What is version control?|What is a database?|What is a bug, and how do we debug?|Front end vs back end|What is an algorithm?|What is open source?|What does an operating system do?|What is a function?|What is a loop?|What is a programming language?|Compiled vs interpreted languages|What is HTML?|What is CSS?|What is JavaScript?|What is a framework?|What is a library?|What is an IDE?|What is a command line?|What is a server?|What is a browser?|What is the cloud?|What is a data structure?|What is an array?|What is a string?|What is a Boolean?|What is a conditional statement?|What is a file system?|What is GitHub?|What is a pull request?|App vs website|What is encryption?|What is a password manager?|What is two-factor authentication?|What is a URL?|What is an IP address?|What is DNS?|What is cybersecurity?|What is a compiler?|What is an interpreter?|What is a runtime?|What is a script?|What is a bit and a byte?|What is binary?|What is Python used for?|What is Java used for?|What is C used for?|What is SQL?|What is JSON?|What is XML?|What is a web server?|What is a web app?|What is a mobile app?|What is a responsive website?|What is UX design?|What is UI design?|What is a wireframe?|What is an OS kernel?|What is multitasking?|What is a process?|What is a thread?|What is memory in software?|What is a stack?|What is a queue?|What is a linked list?|What is a tree data structure?|What is a graph?|What is sorting?|What is searching?|What is a bug tracker?|What is agile?|What is scrum?|What is a sprint?|What is a software engineer?|Developer vs programmer|What is a code editor?|What is a terminal?|What is a package manager?|What is npm?|What is a repository?|What is a commit?|What is a merge conflict?|What is a branch?|What is open source licensing?|What is a cookie?|What is a login?|What is a database table?|Spreadsheet vs database|What is a cache?|What is a backup?|What is malware?|What is phishing?|What is a firewall?|What is a VPN?|What is an app store?|Why software needs updates|What is a pixel?|What is a game engine?|What is no-code?|What is low-code?|What is a bit of logic?",
+intermediate:"REST vs GraphQL|How does HTTPS keep data safe?|What is a race condition?|SQL vs NoSQL|How do containers work?|What is CI/CD?|Caching strategies|Object-oriented vs functional programming|How does OAuth work?|What is technical debt?|What is dependency injection?|How do hash tables work?|What is recursion?|What is Big O notation?|How does async programming work?|What are design patterns?|What is a message queue?|How do JWTs work?|What is a load balancer?|Docker vs a virtual machine|What is Kubernetes?|What is Infrastructure as Code?|How does Git branching work?|Unit vs integration testing|What is test-driven development?|What is a CDN?|What are WebSockets?|How do cookies and sessions work?|What is CORS?|What is SQL injection?|What is cross-site scripting?|What is database normalization?|What are ACID transactions?|What is an ORM?|What is serverless computing?|What is event-driven architecture?|What is a microservice?|TCP vs UDP|What is observability?|What makes a good code review?|What is a REST endpoint?|What are HTTP status codes?|What is an HTTP header?|What is middleware?|What is routing?|What is state management?|What is a single-page application?|What is server-side rendering?|What is a progressive web app?|What is a web component?|What is a virtual DOM?|What is TypeScript?|What is a type system?|What is garbage collection?|What is a memory leak?|What is a deadlock?|Concurrency vs parallelism|What is a mutex?|What is a semaphore?|What is a thread pool?|What is a callback?|What is a promise?|What is an event loop?|What is a closure?|What is polymorphism?|What is inheritance?|What is encapsulation?|What is SOLID?|What is clean code?|What is refactoring?|What is code coverage?|What is mocking in tests?|What is end-to-end testing?|What is load testing?|What is a feature flag?|What is blue-green deployment?|What is a canary release?|What is a rollback?|What is a Dockerfile?|What is a container registry?|What is Terraform?|What is a CI pipeline?|What is a build artifact?|Monorepo vs polyrepo|What is semantic versioning?|What is an API gateway?|What is API versioning?|What is pagination?|What is rate limiting?|What is a webhook?|What is gRPC?|What is Protocol Buffers?|What is a database index?|What is a SQL join?|What is a database transaction?|What is replication?|What is a read replica?|What is Redis?|What is Kafka?|What is Elasticsearch?|What is a data pipeline?|What is ETL?",
+pro:"Consensus in distributed systems|How does garbage collection work?|Designing for eventual consistency|Microservices vs monolith trade-offs|How do B-tree indexes speed up queries?|Zero-downtime deployments|The CAP theorem in practice|How does a compiler optimize code?|Rate limiting at scale|Threat modeling a web application|How do lock-free data structures work?|Memory models and happens-before|How does the JVM JIT compile code?|Designing idempotent APIs|Sharding strategies for databases|How does Raft elect a leader?|Vector clocks and causality|Write-ahead logging explained|MVCC in databases|Designing a distributed cache|Event sourcing and CQRS|The saga pattern for transactions|Service mesh internals|Chaos engineering principles|How do CRDTs merge data?|Zero-trust architecture|Supply chain attacks on software|Fuzzing and automated bug finding|Formal verification basics|Type systems and soundness|How the TLS 1.3 handshake works|Container escape vulnerabilities|Token bucket rate limiters|Backpressure in streaming systems|Distributed tracing at scale|Capacity planning for services|Consistent hashing explained|Building a search engine index|How Git stores objects internally|Reproducible builds|Raft vs Paxos compared|Byzantine fault tolerance|Linearizability vs serializability|Snapshot isolation anomalies|Two-phase commit and its pitfalls|Distributed locks and fencing tokens|Gossip protocols|Leader election strategies|Quorum systems|Log-structured merge trees|B-tree vs LSM-tree trade-offs|Bloom filters in practice|Columnar storage formats|Query planning and optimization|Cost-based optimizers|Join algorithms in databases|Connection pooling at scale|Hot partitions and how to avoid them|Multi-region architecture|Active-active vs active-passive|Disaster recovery planning|SLOs and error budgets|Incident response practices|Blameless postmortems|Tail latency and how to tame it|Load shedding|Circuit breakers|Retry storms|The bulkhead pattern|Idempotency keys|Exactly-once delivery myths|Stream processing windowing|Lambda vs Kappa architecture|Data lakehouse design|Schema evolution|Feature store design|Memory allocators|Cache-friendly data layout|Lock contention profiling|Flame graphs and profiling|eBPF for observability|Linux kernel scheduling|Virtual memory and paging|Page cache behavior|Zero-copy networking|Kernel bypass networking|Container isolation with cgroups|WebAssembly runtime design|Compiler intermediate representations|Static analysis and abstract interpretation|Memory safety and Rust ownership|Undefined behavior in C|Purity and side effects|Monads explained simply|Property-based testing|Mutation testing|Deterministic simulation testing|Secure software supply chain|SBOMs and provenance|Secrets management at scale|Passkeys and WebAuthn|Authorization models at scale"},
+hardware:{
+beginner:"What does a CPU do?|RAM vs storage|What is a motherboard?|SSD vs HDD|What is a GPU?|What is a transistor?|How does Wi-Fi work?|What is a USB port?|What is a sensor?|Why do computers need fans?|What is a computer chip?|What is a circuit?|What is voltage?|What is electric current?|What is a resistor?|What is a capacitor?|What is an LED?|What is a battery?|What is a power supply unit?|What is a hard drive?|What is a monitor refresh rate?|What is Bluetooth?|What is an ethernet cable?|What is a router?|What is a modem?|What is a microcontroller?|What is a smartphone made of?|What is a webcam?|What is a microphone?|What is a speaker?|What is a processor core?|What is a heat sink?|What is overclocking?|What is a graphics card?|What is a BIOS?|What is a USB-C connector?|What is a touchpad?|What is NFC?|What is a barcode scanner?|What is a printer?|What is a CPU socket?|What is a CPU cooler?|What is thermal paste?|What is a PC case?|What is a laptop battery?|What is a charger adapter?|What is wattage?|What is a fuse?|What is a switch?|What is a diode?|What is a breadboard?|What is soldering?|What is a multimeter?|What is a jumper wire?|What is a Raspberry Pi?|What is an Arduino?|What is a development board?|What is an LCD screen?|What is an OLED screen?|What is a camera sensor?|What is a megapixel?|What is a fingerprint sensor?|What is a GPS chip?|What is a Wi-Fi router?|What is a mesh network?|What is a hotspot?|What is a SIM card?|What is an SD card?|What is a flash drive?|What is a CD or DVD?|What is a data center?|What is a supercomputer?|What is a smartwatch?|What is a fitness tracker?|What is a drone?|What is a 3D printer?|What is a robot arm?|What is a VR headset?|What is an e-reader?|What is an electric car battery?|What is a solar cell?|What is a wind turbine generator?|What is a transformer in electronics?|What is a heat pipe?|What is fan RPM?|What is an expansion slot?|What is GPU memory?|What is HDMI?|What is DisplayPort?|What is a headphone jack?|What is Bluetooth audio?|What is a sound card?|What is a power strip?|What is a UPS?|What is a surge protector?|What is e-waste?|What is a chip shortage?|What is a semiconductor?|What is a wafer?|What is a logic board?",
+intermediate:"How does CPU cache work?|Clock speed vs core count|Arduino vs Raspberry Pi|How do SSDs wear out?|What is PCIe?|How does a touchscreen work?|What is RAID?|How do batteries store energy?|What is an FPGA?|How does DRAM refresh work?|How does a transistor switch work?|What is a logic gate?|What is PWM?|How does an ADC work?|What is I2C?|What is SPI?|What is UART?|How does GPS work?|What is an accelerometer?|What is a gyroscope?|How does LiDAR work?|How does an OLED display work?|LCD vs OLED|What is a chipset?|How does virtual memory use hardware?|What is an SoC?|ARM vs x86|How does a CPU fetch and execute instructions?|What is thermal throttling?|What is NVMe?|How does 5G hardware work?|How does an antenna work?|What is a PCB?|How does a solar panel work?|How does wireless charging work?|What is a servo motor?|What is a stepper motor?|What is a relay?|What is ECC memory?|How does a capacitor store charge?|How does an inductor work?|What is a MOSFET?|What is a voltage regulator?|What is a buck converter?|What is a boost converter?|What is an op-amp?|What is a filter circuit?|What is a comparator?|What is a flip-flop?|What is a register?|What is a multiplexer?|What is an ALU?|What is a bus in computer architecture?|What is DMA?|What is an interrupt?|What is a watchdog timer?|What is firmware?|What is a bootloader?|What is JTAG?|What is an oscilloscope?|What is a logic analyzer?|What is CAN bus?|What is a PHY chip?|What is MIMO?|What is beamforming?|What is LoRa?|What is Zigbee?|What is RFID?|What is a thermistor?|What is a strain gauge?|What is an ultrasonic sensor?|What is an infrared sensor?|What is a Hall effect sensor?|What is a MEMS device?|What is an IMU?|What is a camera ISP?|What is a rolling shutter?|How does a hard drive store data?|How does NAND flash work?|SATA vs NVMe|DDR vs LPDDR|What is a memory channel?|What is CPU TDP?|What is hyper-threading?|What is a GPU shader core?|What is ray tracing hardware?|What is a tensor core?|What is a VRAM bottleneck?|What is PCIe lane allocation?|What is Thunderbolt?|What is USB Power Delivery?|How do lithium-ion batteries degrade?|What is a battery management system?|What is a solar inverter?|What is liquid cooling?|What is a PLC?|What is a motor driver?|What is an H-bridge?|What is an embedded OS?|Capacitor vs battery",
+pro:"Pipelining and branch prediction|How lithography fabricates chips|Cache coherence in multicore CPUs|Signal integrity in high-speed PCBs|How TPUs accelerate matrix math|Why Moore’s law is slowing|NUMA architecture|DDR5 timing and bandwidth|Power management and DVFS|Chiplet design explained|Out-of-order execution|Speculative execution vulnerabilities|Memory controllers and DRAM scheduling|Cache replacement policies|How HBM stacks memory|FinFET vs gate-all-around transistors|EUV lithography challenges|Clock distribution and skew|Metastability in digital circuits|Clock domain crossing|High-speed SerDes explained|How GPUs schedule warps|Systolic arrays|RISC-V and the open ISA|Hardware security modules|Side-channel attacks on hardware|Thermal design for data centers|Photonic computing|Neuromorphic chips|Quantum computing hardware|EMI and EMC design|Power integrity in PCB design|Analog front-end design|Phase-locked loops|Flash translation layers|Wear leveling in NAND|NVLink and CXL interconnects|Verification of chip designs|Silicon yield and binning|Edge AI accelerator design|Branch target buffers|Register renaming|Reorder buffers|Superscalar design|SIMD and vector extensions|Memory consistency models|Directory-based coherence|Prefetching strategies|TLB design|Interrupt latency in real-time systems|Cache partitioning|Hardware transactional memory|Rowhammer explained|Spectre and Meltdown mitigations|Trusted execution environments|Secure boot chains|Hardware root of trust|PUFs for device identity|Hardware trojans|Chip floorplanning|Place and route|Static timing analysis|Power gating|Clock gating|Dynamic voltage scaling limits|The end of Dennard scaling|3D IC stacking|Through-silicon vias|Advanced packaging|Wafer-scale engines|The memory wall problem|Processing-in-memory|Near-data computing|Analog in-memory computing|Memristors|Spintronics|Silicon photonics interconnects|Optical transceivers|PAM4 signaling|Equalization in high-speed links|Eye diagrams|Impedance matching|Transmission line effects|Ground bounce|Crosstalk in PCBs|Decoupling capacitor strategy|Thermal interface materials|Immersion cooling|Power delivery networks|GaN and SiC power devices|Battery chemistry advances|Solid-state batteries|Energy harvesting devices|Low-power wireless design|Radar hardware basics|Software-defined radio|Satellite communication hardware|Cryogenic electronics|Qubit control electronics|FPGA high-level synthesis|ASIC vs FPGA economics"},
+ai:{
+beginner:"What is machine learning?|What is a neural network?|What is training data?|What is a chatbot?|Supervised vs unsupervised learning|What is computer vision?|What is bias in AI?|What is a prompt?|What is overfitting?|What is generative AI?|What is deep learning?|What is a dataset?|What is a model?|What is natural language processing?|What is speech recognition?|What is a recommendation system?|What is face recognition?|How does self-driving AI work?|Robotics vs AI|What is AI ethics?|What is the Turing test?|What is a large language model?|Training vs inference|What is a parameter?|What is accuracy?|What is a label?|What is clustering?|What is classification?|What is regression?|What is an AI assistant?|How does image generation work?|What are deepfakes?|What is data privacy in AI?|What is automation?|What is an AI agent?|What is prompt engineering?|What is AGI?|What is a benchmark?|What is synthetic data?|What is machine intelligence?|What is a smart assistant?|What is voice AI?|What is text-to-speech?|What is machine translation?|What is OCR?|What is image recognition?|What is an AI art generator?|What is AI music?|What is AI in healthcare?|What is AI in finance?|What is AI in education?|What is AI in farming?|What is AI in cars?|What is AI in games?|What is a robot?|What is a humanoid robot?|What is a rule-based system?|What is an expert system?|What is search in AI?|What is a heuristic?|What is a neural unit?|What is a layer?|What is a weight?|What is a bias term?|What is learning rate?|What is an epoch?|What is a batch?|What is a validation set?|What is a test set?|What is underfitting?|What is data cleaning?|What is data labeling?|What is big data?|What is a data scientist?|What is an ML engineer?|What is Python for AI?|What is a Jupyter notebook?|What is TensorFlow?|What is PyTorch?|What is Hugging Face?|What is an open-source model?|What is a foundation model?|What is multimodal AI?|What is a GPU for AI?|What is AI compute?|What is AI energy use?|What is explainable AI?|What is fairness in AI?|What is AI regulation?|What is AI safety?|What is AI copyright?|What is AI plagiarism?|What is AI in jobs?|Automation vs AI|What is a copilot?|What is an AI tutor?|What is a knowledge base?|Chatbot vs assistant|What is the future of AI?|What is AI bias testing?",
+intermediate:"How does gradient descent learn?|What is a transformer?|What are embeddings?|Precision, recall and F1|What is fine-tuning?|How does RAG work?|Convolutional neural networks|What is reinforcement learning?|Why language models hallucinate|What is tokenization?|What is backpropagation?|What are activation functions?|What is a loss function?|What is regularization?|What is cross-validation?|What is a confusion matrix?|What is transfer learning?|What is an RNN?|What is an LSTM?|What is attention?|What is BERT?|What is GPT?|What is a vector database?|What is semantic search?|Zero-shot vs few-shot learning|What is chain-of-thought prompting?|What is a context window?|What is temperature in sampling?|What is data augmentation?|What is feature engineering?|What is a decision tree?|What is a random forest?|What is gradient boosting?|What is k-means?|What is PCA?|What is a GAN?|What is an autoencoder?|What is object detection?|What is model drift?|What is MLOps?|What is a perceptron?|What is a multilayer perceptron?|What is batch normalization?|What is dropout?|What is the Adam optimizer?|What is stochastic gradient descent?|What is a learning rate schedule?|What is early stopping?|The bias-variance trade-off|What is ROC AUC?|What is class imbalance?|What is SMOTE?|What is hyperparameter tuning?|What is grid search?|What is Bayesian optimization?|What is an ensemble?|What is bagging?|What is boosting?|What is an SVM?|What is naive Bayes?|What is logistic regression?|What is linear regression?|What is KNN?|What is DBSCAN?|What is t-SNE?|What is anomaly detection?|What is time series forecasting?|What is ARIMA?|What is a recommender algorithm?|What is collaborative filtering?|What is word2vec?|What is a language model?|What is a seq2seq model?|What is beam search?|What is top-p sampling?|What is a system prompt?|What is instruction tuning?|What is RLHF?|What is a reward model?|What is a retrieval pipeline?|What is chunking in RAG?|What is a reranker?|What is a knowledge graph?|What is named entity recognition?|What is sentiment analysis?|What is text summarization?|What is image segmentation?|What is pose estimation?|What is style transfer?|What is a diffusion model?|What is CLIP?|What is speech-to-text?|What is Q-learning?|What is a policy in RL?|Exploration vs exploitation|What is a Markov decision process?|What is an agent loop?|How are LLMs evaluated?|What is red teaming?|What is model monitoring?|What is a hyperparameter?",
+pro:"Self-attention and its cost|RLHF and preference optimization|Mixture-of-experts models|How diffusion models generate images|Scaling laws|LLM evaluation pitfalls|Quantization and model serving|Designing multi-agent systems|Interpretability of neural networks|Alignment and safety trade-offs|Positional encodings in transformers|KV caching in inference|FlashAttention explained|LoRA and parameter-efficient tuning|Direct preference optimization|Constitutional AI|Reward hacking|Retrieval vs long context|Speculative decoding|Distillation of large models|Tokenizer design trade-offs|Pretraining data curation|The emergent abilities debate|Tool use and function calling|Planning and reasoning in agents|Test-time compute scaling|Mechanistic interpretability|Adversarial examples|Prompt injection defenses|Differential privacy in ML|Federated learning|Diffusion vs autoregressive generation|Variational autoencoders|Contrastive learning and CLIP|Vision transformers|Multimodal model design|Evaluating agents|Benchmark contamination|Hallucination mitigation methods|Model governance and auditing|Transformer architecture variants|Rotary position embeddings|Grouped-query attention|Sparse attention|Linear attention and state space models|Mamba and selective state spaces|Long-context training|Context extension techniques|Curriculum learning|Data deduplication effects|Synthetic data pitfalls|Model collapse|Scaling laws for data|Chinchilla-optimal training|Compute-optimal inference|Mixture-of-experts routing|Load balancing in MoE|Pipeline and tensor parallelism|ZeRO and FSDP|Gradient checkpointing|Mixed precision training|FP8 training|Quantization-aware training|GPTQ and AWQ|Pruning and sparsity|Knowledge distillation|Continuous batching in serving|PagedAttention|Prefix caching|Inference cost optimization|PPO in RLHF|GRPO and reasoning training|Process vs outcome rewards|Reward model overoptimization|Scalable oversight|Debate and amplification|Sycophancy in models|Jailbreaks and defenses|Data poisoning attacks|Membership inference|Model extraction attacks|Watermarking generated text|Provenance for AI content|Causal inference in ML|Bayesian deep learning|Uncertainty estimation|Out-of-distribution detection|Calibration of probabilities|Graph neural networks|Neural ODEs|Equivariant networks|World models|Model-based RL|Offline RL|Multi-agent reinforcement learning|Embodied AI|Vision-language-action models|Retrieval-augmented agents|Memory architectures for agents|Agent sandboxes and evaluation|AI policy and compute governance"}};
+const NAMES={software:"Software",hardware:"Hardware",ai:"AI",beginner:"Beginner",intermediate:"Intermediate",pro:"Pro",any:"Any"};
+const ALL=[];for(const c in D)for(const l in D[c])[...new Set(D[c][l].split("|"))].slice(0,100).forEach(t=>ALL.push({t,c,l}));
+const sel={cat:"any",lvl:"any"},used=new Set(),$=id=>document.getElementById(id);
+document.querySelectorAll(".pills").forEach(box=>{const g=box.dataset.g;
+ (g=="cat"?["software","hardware","ai","any"]:["beginner","intermediate","pro","any"]).forEach(v=>{
+  const b=document.createElement("button");b.className="pill"+(v=="any"?" on":"");b.textContent=NAMES[v];
+  b.onclick=()=>{sfx.select();sel[g]=v;box.querySelectorAll(".pill").forEach(x=>x.classList.toggle("on",x==b));count()};box.appendChild(b)})});
+const pool=()=>ALL.filter(x=>(sel.cat=="any"||x.c==sel.cat)&&(sel.lvl=="any"||x.l==sel.lvl));
+const count=()=>$("count").textContent=pool().length+" topics in this selection";
+$("foot").textContent=ALL.length+" topics to explore";count();
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let spinning=false;const H=56,strip=$("strip");
+function rows(list){strip.innerHTML=list.map(x=>'<div class="row">'+x.t+'</div>').join("")}
+rows([{t:"…"},{t:"Press Spin"},{t:"…"}]);
+$("spin").onclick=()=>{
+ if(spinning)return;const p=pool();let fresh=p.filter(x=>!used.has(x.t));if(!fresh.length){p.forEach(x=>used.delete(x.t));fresh=p}
+ const pick=rnd(fresh);used.add(pick.t);spinning=true;$("spin").classList.add("go");sfx.spinStart();let d=40,at=0;while(at<3300){setTimeout(sfx.tick,at);d*=1.09;at+=d}
+ const list=[];for(let i=0;i<30;i++)list.push(rnd(p));list.push(pick);list.push(rnd(p),rnd(p));
+ rows(list);strip.style.transition="none";strip.style.transform="translateY(0)";strip.offsetHeight;
+ const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ strip.style.transition=reduce?"none":"transform 3.4s cubic-bezier(.12,.7,.1,1)";
+ strip.style.transform="translateY("+(-(30-1)*H)+"px)";
+ setTimeout(()=>{spinning=false;$("spin").classList.remove("go");show(pick);sfx.land();resetTimer()},reduce?50:3500)};
+function show(p){$("mini").style.display="none";const t=$("topic");t.className="";t.removeAttribute("style");t.textContent=p.t;
+ $("tags").innerHTML='<span class="tag">'+NAMES[p.c]+'</span><span class="tag">'+NAMES[p.l]+'</span>'}
+/* Sound */
+let AC,muted=false;
+const ac=()=>{if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"})}catch(e){}if(AC&&AC.state!="running")AC.resume();return AC};ac();
+function tone(f,d,type,v,when,f2){if(muted)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.08,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const ding=(f,w)=>{tone(f,1.3,"sine",.16,w);tone(f*2.01,.7,"sine",.05,w)};
+const sfx={
+ tap(){tone(900,.07,"sine",.06,0,600)},
+ select(){tone(520,.09,"triangle",.07);tone(780,.12,"sine",.05,.05)},
+ spinStart(){tone(480,.28,"sine",.04,0,960)},
+ tick(){tone(1800,.035,"triangle",.03)},
+ land(){[523,659,784,1047].forEach((f,i)=>tone(f,.5,"sine",.07,i*.09))},
+ start(){tone(440,.12,"sine",.07);tone(660,.18,"sine",.07,.1)},
+ pause(){tone(500,.1,"sine",.06,0,350)},
+ prepEnd(){[880,880,880].forEach((f,i)=>ding(f,i*.45))},
+ done(){[1047,1319,1568,2093].forEach((f,i)=>ding(f,i*.35))}
+};
+["pointerdown","touchstart","mousedown","keydown"].forEach(e=>addEventListener(e,()=>{const a=ac();if(a&&!a._u){a._u=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}},{passive:true}));
+/* Timer */
+const PREP=600,SPEAK=120;let phase="prep",left=PREP,total=PREP,run=false,endAt=0,iv;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function paint(){$("clock").textContent=fmt(Math.max(0,Math.ceil(left)));
+ $("phase").textContent=phase=="prep"?"Prep":phase=="speak"?"Speak":"Well spoken";
+ $("fg").style.strokeDashoffset=439.82*(1-(phase=="done"?1:left/total));
+ document.documentElement.style.setProperty("--acc",phase=="speak"?"#c9a8ff":phase=="done"?"#ffffff":"#8fd0ff");
+ $("start").textContent=run?"Pause":"Start"}
+function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);const t=a.currentTime+i*.28;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.start(t);o.stop(t+1)})}catch(e){}}
+function begin(p){phase=p;total=left=p=="prep"?PREP:SPEAK;endAt=Date.now()+left*1000}
+function tick(){left=(endAt-Date.now())/1000;if(left<=0){if(phase=="prep"){sfx.prepEnd();begin("speak")}else{sfx.done();phase="done";run=false;left=0;clearInterval(iv)}}paint()}
+let wk;try{wk=new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},250)"])));wk.onmessage=()=>{if(run)tick()}}catch(e){}
+function go(){clearInterval(iv);iv=setInterval(tick,250)}
+$("start").onclick=()=>{if(phase=="done")return;if(run){sfx.pause();run=false;clearInterval(iv)}else{sfx.start();run=true;endAt=Date.now()+left*1000;go()}paint()};
+$("skip").onclick=()=>{if(phase!="prep")return;sfx.tap();begin("speak");if(run)go();paint()};
+function resetTimer(){clearInterval(iv);run=false;phase="prep";total=left=PREP;paint()}
+$("reset").onclick=()=>{sfx.tap();resetTimer()};paint();
+/* Jellyfish: soft layered rendering (far layer blurry, near layer sharper, plus bloom) */
+const cv=$("sea"),cx=cv.getContext("2d"),mk=()=>document.createElement("canvas");
+const mid=mk(),far=mk(),bl=mk();let mc,fc,bc,W,Hh;
+function size(){W=innerWidth;Hh=innerHeight;cv.width=W;cv.height=Hh;mid.width=W*.6|0;mid.height=Hh*.6|0;far.width=W*.25|0;far.height=Hh*.25|0;bl.width=W/8|0;bl.height=Hh/8|0;mc=mid.getContext("2d");fc=far.getContext("2d");bc=bl.getContext("2d")}
+size();addEventListener("resize",size);
+const R=(a,b)=>a+Math.random()*(b-a);
+const sw=p=>p<.25?Math.sin(p/.25*1.5708):Math.cos((p-.25)/.75*1.5708);
+const rg=(c,x,y,r0,r1,st)=>{const g=c.createRadialGradient(x,y,r0,x,y,r1);st.forEach(s=>g.addColorStop(s[0],s[1]));return g};
+function dr(c,j,t,sc,X,Y){
+ const ph=(t/j.per+j.ph)%1,s=sw(ph),S=j.s,w=S*(1-.16*s),h=S*(.78+.08*s),a=j.a,f=6.283/j.per;
+ c.save();c.setTransform(sc,0,0,sc,0,0);c.translate(X,Y);c.rotate(j.tilt+Math.sin(t*.3+j.ph*6)*.07);c.globalCompositeOperation="lighter";c.lineCap="round";c.lineJoin="round";
+ for(let i=0;i<14;i++){const ox=(i/13-.5)*w*1.7,L=S*(2.4+((i*37)%10)/10*2.2),g=c.createLinearGradient(0,0,0,L);
+  g.addColorStop(0,"rgba(175,222,255,"+.32*a+")");g.addColorStop(1,"rgba(120,180,255,0)");c.strokeStyle=g;c.lineWidth=(.8+(i%3)*.3)*j.d;c.beginPath();
+  for(let k=0;k<=20;k++){const u=k/20,x=ox*(1-.35*u)+Math.sin(t*f-u*2.6+i*.9+j.ph*6)*S*.16*u+Math.sin(t*.7+i)*S*.05*u,y=u*L*(1+.1*s);k?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+ for(let i=0;i<4;i++){const ox=(i-1.5)*w*.28,L=S*(1.7+(i%2)*.9),g=c.createLinearGradient(0,0,0,L);
+  g.addColorStop(0,"rgba(225,242,255,"+.4*a+")");g.addColorStop(1,"rgba(140,190,255,0)");c.strokeStyle=g;c.lineWidth=S*.11;c.beginPath();
+  for(let k=0;k<=20;k++){const u=k/20,x=ox+Math.sin(t*1.1-u*4+i*1.7+j.ph*6)*S*.14*u,y=u*L*(1+.08*s);k?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+ c.beginPath();c.moveTo(-w,0);c.bezierCurveTo(-w*1.02,-h*1.55,w*1.02,-h*1.55,w,0);
+ for(let k=0;k<8;k++){c.quadraticCurveTo(w-2*w*(k+.5)/8,h*(.22+.1*Math.sin(t*2.4+k*1.3+j.ph*6)),w-2*w*(k+1)/8,0)}
+ c.closePath();c.fillStyle=rg(c,0,-h*.25,w*.05,w*1.15,[[0,"rgba(150,200,255,"+.06*a+")"],[.55,"rgba(120,175,255,"+.12*a+")"],[.85,"rgba(185,225,255,"+.34*a+")"],[1,"rgba(210,238,255,"+.08*a+")"]]);c.fill();
+ c.strokeStyle="rgba(215,240,255,"+.28*a+")";c.lineWidth=1.2;c.stroke();
+ c.lineWidth=.8;c.strokeStyle="rgba(200,232,255,"+.09*a+")";
+ for(let i=0;i<9;i++){const th=3.14159*(.12+.76*i/8);c.beginPath();c.moveTo(0,-h*.15);c.lineTo(-Math.cos(th)*w*.92,-Math.sin(th)*h*1.15);c.stroke()}
+ c.fillStyle=rg(c,-w*.28,-h*.95,0,w*.5,[[0,"rgba(255,255,255,"+.28*a+")"],[1,"rgba(255,255,255,0)"]]);c.beginPath();c.ellipse(-w*.28,-h*.95,w*.5,h*.3,-.3,0,6.283);c.fill();
+ c.fillStyle=rg(c,0,-h*.3,0,w*.6,[[0,"rgba(255,255,255,"+.85*a+")"],[.35,"rgba(165,215,255,"+.35*a+")"],[1,"rgba(80,140,255,0)"]]);c.beginPath();c.arc(0,-h*.3,w*.6,0,6.283);c.fill();
+ c.fillStyle="rgba(235,248,255,"+.22*a+")";for(let i=0;i<4;i++){const an=i*1.5708+.78;c.beginPath();c.ellipse(Math.cos(an)*w*.2,-h*.3+Math.sin(an)*h*.16,w*.11,h*.09,an,0,6.283);c.fill()}
+ c.restore()}
+const J=Array.from({length:innerWidth<700?8:14},()=>{const d=R(.3,1.4);return{x:R(0,innerWidth),y:R(0,innerHeight),s:22+d*d*50,d,a:Math.min(1.1,.5+d*.5),ph:Math.random(),per:R(3.2,4.8),vy:R(14,30)*d,dx:R(-5,5),tilt:R(-.3,.3)}});
+const P=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:R(.5,1.5),v:R(2,8)}));
+const mini=$("mini"),mx=mini.getContext("2d"),MJ={s:32,d:1,a:1.15,ph:0,per:3.8,tilt:0};
+const B=Array.from({length:18},()=>({x:Math.random(),y:Math.random(),r:R(2,7),v:R(.02,.06),w:R(0,6)}));let last=performance.now();
+function frame(now){const dt=Math.min((now-last)/1000,.05),t=now/1000;last=now;
+ [mc,fc].forEach(c=>{c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.clearRect(0,0,W,Hh)});
+ mc.globalCompositeOperation="lighter";mc.fillStyle="rgba(170,215,255,.3)";
+ P.forEach(p=>{p.y-=p.v*dt/Hh;if(p.y<0)p.y=1;mc.beginPath();mc.arc(p.x*mid.width,p.y*mid.height,p.r*.8,0,6.283);mc.fill()});
+ J.forEach(j=>{const s=sw((t/j.per+j.ph)%1);j.y-=j.vy*dt*(.2+1.9*s*s);j.x+=j.dx*dt+Math.sin(t*.2+j.ph*9)*.15;
+  if(j.y<-j.s*5){j.y=Hh+j.s*2;j.x=R(0,W)}if(j.x<-120)j.x=W+60;if(j.x>W+120)j.x=-60;
+  j.d<.7?dr(fc,j,t,.25,j.x,j.y):dr(mc,j,t,.6,j.x,j.y)});
+ cx.globalCompositeOperation="source-over";cx.clearRect(0,0,W,Hh);cx.drawImage(far,0,0,W,Hh);cx.drawImage(mid,0,0,W,Hh);
+ bc.clearRect(0,0,bl.width,bl.height);bc.drawImage(mid,0,0,bl.width,bl.height);bc.drawImage(far,0,0,bl.width,bl.height);
+ cx.globalCompositeOperation="lighter";cx.drawImage(bl,0,0,W,Hh);cx.drawImage(bl,0,0,W,Hh);
+ for(let i=0;i<4;i++){const x=W*(.15+i*.25)+Math.sin(t*.1+i)*40,g=cx.createLinearGradient(x,0,x+W*.15,Hh*.8);g.addColorStop(0,"rgba(120,190,255,.07)");g.addColorStop(1,"rgba(120,190,255,0)");cx.fillStyle=g;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+90,0);cx.lineTo(x+W*.2+160,Hh*.8);cx.lineTo(x+W*.2,Hh*.8);cx.fill()}
+ B.forEach(b=>{b.y-=b.v*dt;if(b.y<-.05)b.y=1.05;const x=b.x*W+Math.sin(t*.6+b.w)*10;cx.strokeStyle="rgba(190,230,255,.35)";cx.lineWidth=1;cx.beginPath();cx.arc(x,b.y*Hh,b.r,0,6.283);cx.stroke();cx.fillStyle="rgba(255,255,255,.25)";cx.beginPath();cx.arc(x-b.r*.3,b.y*Hh-b.r*.3,b.r*.25,0,6.283);cx.fill()});
+ if(mini.style.display!="none"){mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,240,280);dr(mx,MJ,t,1,120,92+Math.sin(t*.8)*8-sw((t/MJ.per)%1)*10)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
